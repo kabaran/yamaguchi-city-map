@@ -12,7 +12,7 @@
     h1 { margin: 0; font-size: 20px; }
     #status { margin: 6px 0 0; font-size: 14px; }
     #map { flex: 1; min-height: 250px; }
-    .leaflet-popup-content { line-height: 1.8; }
+    .leaflet-popup-content { line-height: 1.8; max-height: var(--popup-max, 300px); overflow-y: auto; }
     #search-wrap { position: relative; margin-top: 8px; max-width: 420px; }
     #search-box {
       width: 100%;
@@ -90,6 +90,13 @@
     async function showMap() {
       try {
         const map = L.map("map", { zoomControl: false });
+        // 説明が長い吹き出しは、地図の高さに収めて中を上下に動かせるようにする（下のリンクが画面の外に隠れないように）
+        const fitPopup = function () {
+          const el = map.getContainer();
+          el.style.setProperty("--popup-max", Math.max(140, el.clientHeight - 80) + "px");
+        };
+        fitPopup();
+        if (window.ResizeObserver) new ResizeObserver(fitPopup).observe(map.getContainer());
         // 初期表示は山口県全体（南西端〜北東端）
         map.fitBounds([[33.70, 130.75], [34.80, 132.50]]);
 
