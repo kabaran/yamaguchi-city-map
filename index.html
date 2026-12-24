@@ -13,6 +13,21 @@
     #status { margin: 6px 0 0; font-size: 14px; }
     #map { flex: 1; min-height: 250px; }
     .leaflet-popup-content { line-height: 1.8; max-height: var(--popup-max, 300px); overflow-y: auto; }
+    /* スマホの幅では、右上の表示切り替えの一覧をたたんでおき、ボタンで開け閉めする（パソコンの幅では今までどおり開いたまま） */
+    .layers-toggle { display: none; }
+    @media (max-width: 700px) {
+      .layers-toggle {
+        display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 0 14px;
+        border: 0; border-radius: 5px; background: #fff; color: #333;
+        font: bold 14px sans-serif; text-align: right; cursor: pointer;
+      }
+      .leaflet-control-layers.leaflet-control-layers-expanded { padding: 0; }
+      .leaflet-control-layers.leaflet-control-layers-expanded .leaflet-control-layers-list {
+        display: none; box-sizing: border-box; max-height: var(--list-max, 300px); overflow-y: auto; padding: 0 10px 8px;
+      }
+      .leaflet-control-layers.leaflet-control-layers-expanded.is-open .leaflet-control-layers-list { display: block; }
+      .leaflet-control-layers label { padding: 4px 0; }
+    }
     #search-wrap { position: relative; margin-top: 8px; max-width: 420px; }
     #search-box {
       width: 100%;
@@ -91,9 +106,14 @@
       try {
         const map = L.map("map", { zoomControl: false });
         // 説明が長い吹き出しは、地図の高さに収めて中を上下に動かせるようにする（下のリンクが画面の外に隠れないように）
+        // スマホの幅では、右上の「表示の切り替え」ボタンの下に吹き出しが収まるようにする（名前や閉じるボタンに重ならないように）
+        const narrow = window.matchMedia("(max-width: 700px)");
         const fitPopup = function () {
           const el = map.getContainer();
-          el.style.setProperty("--popup-max", Math.max(140, el.clientHeight - 80) + "px");
+          const h = el.clientHeight;
+          el.style.setProperty("--popup-max", (narrow.matches ? Math.max(120, h - 130) : Math.max(140, h - 80)) + "px");
+          el.style.setProperty("--list-max", Math.max(120, h - 90) + "px");
+          L.Popup.prototype.options.autoPanPaddingTopLeft = narrow.matches ? [5, 62] : null;
         };
         fitPopup();
         if (window.ResizeObserver) new ResizeObserver(fitPopup).observe(map.getContainer());
@@ -425,7 +445,7 @@
           }
         }).addTo(map);
 
-        L.control.layers(null, {
+        const layersControl = L.control.layers(null, {
           "地域交流センター等（山口市）": mainLayer,
           "地域交流センター（山口市以外・位置は推定）": prefCenterLayer,
           "公民館（山口市・市の公式情報）": kominkanLayer,
@@ -436,6 +456,23 @@
           "認知症カフェ（山口市）": ninchishouCafeLayer,
           "認知症カフェ（山口市以外・位置は推定）": prefCafeLayer
         }, { collapsed: false }).addTo(map);
+
+        // スマホの幅でだけ見えるボタン。押すと一覧が開き、もう一度押すか、地図やピンを押すと閉じる
+        const layersBox = layersControl.getContainer();
+        const layersToggle = document.createElement("button");
+        layersToggle.type = "button";
+        layersToggle.className = "layers-toggle";
+        const setLayersOpen = function (open) {
+          layersBox.classList.toggle("is-open", open);
+          layersToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          layersToggle.textContent = open ? "表示の切り替え ▲ 閉じる" : "表示の切り替え ▼";
+        };
+        setLayersOpen(false);
+        layersToggle.addEventListener("click", function () {
+          setLayersOpen(!layersBox.classList.contains("is-open"));
+        });
+        layersBox.insertBefore(layersToggle, layersBox.firstChild);
+        map.on("click popupopen", function () { setLayersOpen(false); });
 
         const layerDefs = [
           [prefCenterLayer, prefData], [prefKominkanLayer, kominkanPrefData], [prefJichikaiLayer, jichikaiPrefData], [prefCafeLayer, cafePrefData], [mapionLayer, mapionData], [mainLayer, mainData], [kominkanLayer, kominkanData],
