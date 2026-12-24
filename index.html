@@ -147,6 +147,13 @@
 
           popup.append(name, address);
 
+          if (properties["確認中"]) {
+            const chk = document.createElement("div");
+            chk.className = "popup-warn";
+            chk.textContent = "⚠ 続いているか確認中です。" + properties["確認中"];
+            popup.append(chk);
+          }
+
           if (properties["お知らせ・話題"]) {
             const topic = document.createElement("div");
             topic.className = "popup-topic";
@@ -205,13 +212,35 @@
           const coords = feature.geometry && feature.geometry.coordinates;
           if (coords) {
             const [lng, lat] = coords;
-            const streetViewLink = document.createElement("a");
-            streetViewLink.href =
-              `https://www.google.com/maps?q=${lat},${lng}&ll=${lat},${lng}&z=18`;
-            streetViewLink.target = "_blank";
-            streetViewLink.rel = "noopener noreferrer";
-            streetViewLink.textContent = "Googleマップで見る（ストリートビュー可）";
-            popup.append(document.createElement("br"), streetViewLink);
+            const addLink = function (href, text) {
+              const a = document.createElement("a");
+              a.href = href;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = text;
+              popup.append(document.createElement("br"), a);
+            };
+            const isCafe = (properties["データ区分"] || "").startsWith("認知症カフェ");
+            const query = properties["地図検索"];
+            // 点の位置が会場とずれるカフェは、点の座標ではなく会場の名前で開く
+            const exact = !query || /の座標$|の座標で確定$/.test(properties["位置の精度"] || "");
+            if (isCafe && exact) {
+              addLink(
+                `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`,
+                "ストリートビューで見る"
+              );
+            }
+            if (query) {
+              addLink(
+                "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query),
+                exact ? "Googleマップで会場を開く" : "Googleマップで会場を開く（写真からストリートビュー可）"
+              );
+            } else {
+              addLink(
+                `https://www.google.com/maps?q=${lat},${lng}&ll=${lat},${lng}&z=18`,
+                "Googleマップで見る（ストリートビュー可）"
+              );
+            }
           }
 
           return popup;
@@ -284,6 +313,11 @@
         const prefCafeLayer = L.geoJSON(cafePrefData, {
           filter: muniFilter,
           pointToLayer: function (feature, latlng) {
+            if (feature.properties["確認中"]) {
+              return L.circleMarker(latlng, {
+                radius: 8, color: "#666", fillColor: "#ccc", fillOpacity: 0.9, weight: 2, dashArray: "3"
+              });
+            }
             return L.circleMarker(latlng, {
               radius: 8, color: "#a0152e", fillColor: "#ff9fb6", fillOpacity: 0.9, weight: 2
             });
