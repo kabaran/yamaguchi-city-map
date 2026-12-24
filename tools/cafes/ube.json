@@ -59,7 +59,7 @@
     "問い合わせ先": "社会福祉法人 光栄会 グループホーム オパール光栄",
     "出典ページ": "https://www.city.ube.yamaguchi.jp/kenkou/koureifukushi/ninchishou/1005392/1005402.html"
    },
-   "note": "ページの更新が2021年2月と古く、開催状況は要確認（新型コロナで中止の可能性の記載あり）"
+   "note": "市のページの更新は2021年2月と古いが、県の資料（2026年1月）にも同じ日時・会場で載っている"
   },
   {
    "name": "グリーンカフェ",
@@ -72,7 +72,8 @@
     "参加費": "500円（ケーキとコーヒー付）。オンライン参加は無料",
     "申込": "事前申込 必要",
     "問い合わせ先": "宇部市北部西包括支援センター／愛優会",
-    "出典ページ": "https://www.city.ube.yamaguchi.jp/kenkou/koureifukushi/ninchishou/1005392/1005403.html"
+    "出典ページ": "https://www.city.ube.yamaguchi.jp/kenkou/koureifukushi/ninchishou/1005392/1005403.html",
+    "地図検索": "キッズ未来 宇部市船木1017-3"
    }
   },
   {
@@ -233,6 +234,27 @@
     "出典ページ": "https://www.city.ube.yamaguchi.jp/kenkou/koureifukushi/ninchishou/1005392/1005399.html"
    },
    "note": "電話は種別が公式ページで確認できないため載せていません"
+  },
+  {
+   "name": "カフェ夏みかん",
+   "address": "山口県宇部市中央町二丁目3番2号",
+   "phone": null,
+   "updated": "2026-01-13",
+   "props": {
+    "会場": "ケアマネセンターTONTON",
+    "開催日時": "毎月第2水曜日 13:00～15:00",
+    "参加費": "200円",
+    "申込": "記載なし",
+    "問い合わせ先": "（個人の携帯番号のため載せていません）",
+    "出典ページ": "https://www.city.ube.yamaguchi.jp/kenkou/koureifukushi/ninchishou/1005392/1005394.html"
+   },
+   "note": "会場の名前は山口県「お散歩まっぷ vol.02」（2026年1月）による。市の一覧にも載っている",
+   "lonlat": [
+    131.243561,
+    33.952793
+   ],
+   "lonlat_source": "別に作っている認知症カフェの地図（2026-12-24更新）の位置（住所の番地からの推定）",
+   "lonlat_precision": "番地まで一致"
   }
  ]
 }
